@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Car Mirror</string>
+    <string name="start">Start mirroring</string>
+    <string name="stop">Stop mirroring</string>
+    <string name="status_off">Mirroring is off.</string>
+    <string name="status_waiting">Ready. While parked, open Car Mirror on your car screen.</string>
+    <string name="status_live">Your phone screen is showing in the car.</string>
+    <string name="phone_note">Everything on this phone, including notifications, will be visible in the car. Works only while parked. Keep the phone unlocked.</string>
+    <string name="car_idle">Open Car Mirror on your phone and tap Start mirroring</string>
+    <string name="notification_text">Screen mirroring is on</string>
+</resources>
