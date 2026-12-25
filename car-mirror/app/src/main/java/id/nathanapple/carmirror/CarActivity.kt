@@ -9,19 +9,56 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.WindowManager
+import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.TextView
 
-/** Car screen: shows the phone, letterboxed. Android Auto closes it when the car moves. */
+/**
+ * Car screen: shows the website or the phone, letterboxed, whichever was chosen on the phone. Android Auto closes it when the car moves.
+ */
 class CarActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var root: FrameLayout
     private lateinit var video: SurfaceView
     private lateinit var message: TextView
+    private var web: WebView? = null
+    private var site = ""
 
     private val render: () -> Unit = {
-        video.visibility = if (Mirror.capturing) View.VISIBLE else View.GONE
-        message.visibility = if (Mirror.capturing) View.GONE else View.VISIBLE
+        val choice = Setup.choice(this)
+        showSite(if (choice == Choice.SITE) Setup.site(this) else "")
+        val mirroring = choice == Choice.MIRROR && Mirror.capturing
+        video.visibility = if (mirroring) View.VISIBLE else View.GONE
+        message.visibility = if (mirroring || web != null) View.GONE else View.VISIBLE
         fitVideo()
+    }
+
+    private fun showSite(url: String) {
+        if (url == site) return
+        site = url
+        closeSite()
+        message.setText(R.string.car_idle)
+        if (url.isNotEmpty()) {
+            web = Setup.webView(this, onCrash = ::onSiteCrashed).also { root.addView(it); it.loadUrl(url) }
+        }
+    }
+
+    private fun closeSite() {
+        web?.let { root.removeView(it); it.destroy() }
+        web = null
+    }
+
+    /** Leaves [site] set, so the page isn't reloaded into the same crash; a tap tries again. */
+    private fun onSiteCrashed() {
+        closeSite()
+        message.setText(R.string.site_crashed)
+        message.visibility = View.VISIBLE
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        val page = web
+        @Suppress("DEPRECATION")
+        if (page?.canGoBack() == true) page.goBack() else super.onBackPressed()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,6 +74,7 @@ class CarActivity : Activity(), SurfaceHolder.Callback {
             setTextColor(Color.WHITE)
             textSize = 24f
             gravity = Gravity.CENTER
+            setOnClickListener { site = ""; render() }
         }
         root = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -70,6 +108,7 @@ class CarActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onDestroy() {
         Mirror.remove(render)
+        web?.destroy()
         super.onDestroy()
     }
 }

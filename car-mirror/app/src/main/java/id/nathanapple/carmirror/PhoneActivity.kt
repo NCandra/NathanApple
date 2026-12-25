@@ -7,12 +7,18 @@ import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.os.Bundle
-import android.view.Gravity
+import android.text.InputType
+import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 
-/** Phone screen: turns mirroring on and off. */
+/** Phone screen: chooses what the car uses and sets it up. */
 class PhoneActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var button: Button
@@ -30,33 +36,103 @@ class PhoneActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val pad = (24 * resources.displayMetrics.density).toInt()
-        status = TextView(this).apply { textSize = 22f; gravity = Gravity.CENTER }
-        button = Button(this).apply {
-            setOnClickListener { if (Mirror.capturing) MirrorService.stop(context) else begin() }
+        val pad = (20 * resources.displayMetrics.density).toInt()
+
+        val briefing = column(
+            note(R.string.briefing_note),
+            button(R.string.briefing_open) { openBriefing() },
+        )
+        val address = EditText(this).apply {
+            setHint(R.string.site_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            setText(Setup.site(context))
         }
-        val note = TextView(this).apply {
-            setText(R.string.phone_note); textSize = 14f; gravity = Gravity.CENTER
-        }
-        setContentView(
-            LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                setPadding(pad, pad, pad, pad)
-                listOf(status, button, note).forEach { view ->
-                    addView(
-                        view,
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
-                        ).apply { bottomMargin = pad },
-                    )
+        val site = column(
+            address,
+            button(R.string.site_save) { saveSite(address.text.toString().trim()) },
+            button(R.string.site_open) {
+                if (saveSite(address.text.toString().trim()) && Setup.site(this).isNotEmpty()) {
+                    startActivity(Intent(this, WebActivity::class.java))
                 }
             },
         )
+        status = TextView(this).apply { textSize = 20f }
+        button = button(R.string.start) { if (Mirror.capturing) MirrorService.stop(this) else begin() }
+        val mirror = column(status, button, note(R.string.phone_note))
+
+        val panels = mapOf(Choice.BRIEFING to briefing, Choice.SITE to site, Choice.MIRROR to mirror)
+        val choices = RadioGroup(this)
+        listOf(
+            Choice.BRIEFING to R.string.choice_briefing,
+            Choice.SITE to R.string.choice_site,
+            Choice.MIRROR to R.string.choice_mirror,
+        ).forEach { (choice, label) ->
+            choices.addView(RadioButton(this).apply { id = choice.ordinal + 1; setText(label); textSize = 17f })
+        }
+        choices.setOnCheckedChangeListener { _, id ->
+            val choice = Choice.entries[id - 1]
+            Setup.choose(this, choice)
+            panels.forEach { (key, panel) -> panel.visibility = if (key == choice) View.VISIBLE else View.GONE }
+            // Don't keep capturing the screen once something else has been chosen.
+            if (choice != Choice.MIRROR && Mirror.capturing) MirrorService.stop(this)
+            Mirror.setupChanged()
+        }
+        val title = TextView(this).apply { setText(R.string.choose); textSize = 22f }
+        setContentView(
+            ScrollView(this).apply {
+                fitsSystemWindows = true
+                addView(
+                    column(title, choices, briefing, site, mirror).apply { setPadding(pad, pad, pad, pad) },
+                )
+            },
+        )
+        choices.check(Setup.choice(this).ordinal + 1)
+    }
+
+    private fun column(vararg views: View) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        val gap = (14 * resources.displayMetrics.density).toInt()
+        views.forEach {
+            addView(
+                it,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = gap },
+            )
+        }
+    }
+
+    private fun button(label: Int, action: () -> Unit) =
+        Button(this).apply { setText(label); setOnClickListener { action() } }
+
+    private fun note(text: Int) = TextView(this).apply { setText(text); textSize = 14f }
+
+    private fun openBriefing() {
+        val intent = packageManager.getLaunchIntentForPackage("id.nathanapple.briefing")
+        if (intent != null) {
+            startActivity(intent)
+        } else {
+            Toast.makeText(this, R.string.briefing_missing, Toast.LENGTH_LONG).show()
+        }
     }
 
     override fun onStart() { super.onStart(); Mirror.observe(render) }
     override fun onStop() { Mirror.remove(render); super.onStop() }
+
+    private fun saveSite(url: String): Boolean {
+        val valid = url.isEmpty() || url.startsWith("https://")
+        if (valid) {
+            Setup.setSite(this, url)
+            Mirror.setupChanged()
+        }
+        val message = when {
+            !valid -> R.string.site_https
+            url.isEmpty() -> R.string.site_removed
+            else -> R.string.site_saved
+        }
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        return valid
+    }
 
     private fun begin() {
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {

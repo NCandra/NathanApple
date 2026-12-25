@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Spoken Briefing</string>
+    <string name="intro">Reads your updates aloud, including new ones as they arrive. In the car, open Spoken Briefing in Android Auto and press play.</string>
+    <string name="url_hint">Updates address (https, CSV)</string>
+    <string name="token_hint">Access token (optional)</string>
+    <string name="url_note">Leave the address empty to use sample updates. Don\'t publish confidential information at a public link.</string>
+    <string name="save">Save and check</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="checking">Checking…</string>
+    <string name="loaded">Updates loaded: %1$d</string>
+    <string name="loaded_sample">Using sample updates.</string>
+    <string name="need_https">The address must start with https://</string>
+    <string name="up_to_date">Up to date</string>
+    <string name="waiting">Listening for new updates</string>
+    <string name="sample_data">Sample data</string>
+    <string name="updated_at">Updated %1$s</string>
+    <string name="offline_since">Can\'t refresh. Last updated %1$s</string>
+    <string name="load_failed">Can\'t load updates: %1$s</string>
+    <string name="voice_missing">This phone has no voice installed for the chosen language. Install one in Text-to-speech settings.</string>
+    <string name="speech_failed">Speech stopped working. Press play to try again.</string>
+</resources>

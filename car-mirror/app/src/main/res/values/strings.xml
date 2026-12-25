@@ -1,11 +1,25 @@
 <resources>
     <string name="app_name">Car Mirror</string>
+    <string name="choose">What should the car use?</string>
+    <string name="choice_briefing">Spoken briefing (also while driving)</string>
+    <string name="choice_site">Website (parked only)</string>
+    <string name="choice_mirror">Phone screen (parked only)</string>
+    <string name="briefing_note">Updates are read aloud by the Spoken Briefing app. In the car, open it from the Android Auto app list.</string>
+    <string name="briefing_open">Open Spoken Briefing</string>
+    <string name="briefing_missing">Install the Spoken Briefing app first.</string>
     <string name="start">Start mirroring</string>
     <string name="stop">Stop mirroring</string>
     <string name="status_off">Mirroring is off.</string>
     <string name="status_waiting">Ready. While parked, open Car Mirror on your car screen.</string>
     <string name="status_live">Your phone screen is showing in the car.</string>
     <string name="phone_note">Everything on this phone, including notifications, will be visible in the car. Works only while parked. Keep the phone unlocked.</string>
-    <string name="car_idle">Open Car Mirror on your phone and tap Start mirroring</string>
+    <string name="car_idle">On your phone, open Car Mirror and choose what to show</string>
+    <string name="site_hint">Website address (https)</string>
+    <string name="site_save">Save website for car screen</string>
+    <string name="site_open">Sign in to website on phone</string>
+    <string name="site_saved">Saved. While parked, open Car Mirror on your car screen.</string>
+    <string name="site_crashed">The website stopped working. Tap to try again.</string>
+    <string name="site_removed">Website removed.</string>
+    <string name="site_https">The address must start with https://</string>
     <string name="notification_text">Screen mirroring is on</string>
 </resources>

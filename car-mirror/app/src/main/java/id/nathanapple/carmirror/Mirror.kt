@@ -44,6 +44,9 @@ object Mirror {
     /** Ignores a stale surface so an old car screen can't detach a newer one. */
     fun detach(surface: Surface) { if (target?.surface === surface) { target = null; changed() } }
 
+    /** Tells the car screen that the choice or website changed. */
+    fun setupChanged() = changed()
+
     fun observe(listener: () -> Unit) { listeners += listener; listener() }
     fun remove(listener: () -> Unit) { listeners -= listener }
 
