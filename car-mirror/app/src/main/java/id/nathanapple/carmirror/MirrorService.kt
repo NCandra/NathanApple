@@ -25,6 +25,7 @@ class MirrorService : Service() {
     private var display: VirtualDisplay? = null
     private var shown: Mirror.Target? = null
     private lateinit var wakeLock: PowerManager.WakeLock
+    private lateinit var overlay: PhoneOverlay
 
     private val route: () -> Unit = {
         val target = Mirror.target
@@ -38,6 +39,7 @@ class MirrorService : Service() {
             if (target != null && !wakeLock.isHeld) wakeLock.acquire()
             if (target == null && wakeLock.isHeld) wakeLock.release()
         }
+        overlay.update(active = target != null)
     }
 
     private val callback = object : MediaProjection.Callback() {
@@ -50,6 +52,7 @@ class MirrorService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        overlay = PhoneOverlay(this)
         @Suppress("DEPRECATION") // The window being kept on belongs to other apps, so a flag won't do.
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "carmirror:screen")
@@ -84,6 +87,7 @@ class MirrorService : Service() {
 
     override fun onDestroy() {
         Mirror.remove(route)
+        overlay.update(active = false)
         if (wakeLock.isHeld) wakeLock.release()
         display?.release()
         projection?.unregisterCallback(callback)

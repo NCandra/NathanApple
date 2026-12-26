@@ -21,6 +21,20 @@
     <string name="site_removed">Website removed.</string>
     <string name="site_https">The address must start with https://</string>
     <string name="notification_text">Screen mirroring is on</string>
+    <string name="one_app">Show only one app (hides notifications)</string>
+    <string name="dim">Dim the phone while mirroring</string>
+    <string name="landscape">Turn the phone sideways to fill the car screen</string>
+    <string name="touch_label">Car Mirror touch</string>
+    <string name="touch_description">Lets you control this phone by touching its picture on the car screen. It can\'t read what is on your screen.</string>
+    <string name="touch_on">Touch from car screen: on</string>
+    <string name="touch_off">Turn on touch from car screen</string>
+    <string name="touch_note">Touch works with the whole phone screen, not with one app only. Turn on Car Mirror touch in Accessibility. If Android blocks it, open App info for Car Mirror, then ⋮ and Allow restricted settings.</string>
+    <string name="back">Back</string>
+    <string name="home">Home</string>
+    <string name="recents">Recents</string>
+    <string name="previous">Previous</string>
+    <string name="play_pause">Play / Pause</string>
+    <string name="next">Next</string>
 
     <!-- Spoken Briefing -->
     <string name="briefing_name">Spoken Briefing</string>

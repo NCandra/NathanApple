@@ -16,6 +16,12 @@ fun fitInside(content: Size, bounds: Size): Size {
     }
 }
 
+/** Converts a touch on the car's picture of the phone into phone screen coordinates. */
+fun mapTouch(x: Float, y: Float, view: Size, phone: Size): Pair<Float, Float> = Pair(
+    (x * phone.width / view.width).coerceIn(0f, phone.width - 1f),
+    (y * phone.height / view.height).coerceIn(0f, phone.height - 1f),
+)
+
 /**
  * State shared by the capture service, the phone screen and the car screen, which all
  * live in one process. Main thread only.

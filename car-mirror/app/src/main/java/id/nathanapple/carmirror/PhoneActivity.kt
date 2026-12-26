@@ -6,10 +6,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.text.InputType
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -23,6 +26,7 @@ import id.nathanapple.carmirror.briefing.SetupActivity
 class PhoneActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var button: Button
+    private lateinit var touch: Button
 
     private val render: () -> Unit = {
         status.setText(
@@ -32,6 +36,7 @@ class PhoneActivity : Activity() {
                 else -> R.string.status_live
             },
         )
+        touch.setText(if (TouchService.instance == null) R.string.touch_off else R.string.touch_on)
         button.setText(if (Mirror.capturing) R.string.stop else R.string.start)
     }
 
@@ -61,7 +66,14 @@ class PhoneActivity : Activity() {
         )
         status = TextView(this).apply { textSize = 20f }
         button = button(R.string.start) { if (Mirror.capturing) MirrorService.stop(this) else begin() }
-        val mirror = column(status, button, note(R.string.phone_note))
+        touch = button(R.string.touch_off) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        val mirror = column(
+            status, button,
+            option(R.string.one_app, "oneApp", Setup.oneApp(this)),
+            option(R.string.dim, "dim", Setup.dim(this), needsOverlay = true),
+            option(R.string.landscape, "landscape", Setup.landscape(this), needsOverlay = true),
+            touch, note(R.string.touch_note), note(R.string.phone_note),
+        )
 
         val panels = mapOf(Choice.BRIEFING to briefing, Choice.SITE to site, Choice.MIRROR to mirror)
         val choices = RadioGroup(this)
@@ -108,6 +120,23 @@ class PhoneActivity : Activity() {
     private fun button(label: Int, action: () -> Unit) =
         Button(this).apply { setText(label); setOnClickListener { action() } }
 
+    private fun option(label: Int, key: String, value: Boolean, needsOverlay: Boolean = false) =
+        CheckBox(this).apply {
+            setText(label)
+            isChecked = value
+            setOnCheckedChangeListener { _, checked ->
+                Setup.setOption(context, key, checked)
+                // The system asks what to capture only at the start, so this can't change midway.
+                if (key == "oneApp" && Mirror.capturing) MirrorService.stop(context)
+                if (checked && needsOverlay && !Settings.canDrawOverlays(context)) {
+                    startActivity(
+                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")),
+                    )
+                }
+                Mirror.setupChanged()
+            }
+        }
+
     private fun note(text: Int) = TextView(this).apply { setText(text); textSize = 14f }
 
     override fun onStart() { super.onStart(); Mirror.observe(render) }
@@ -145,7 +174,13 @@ class PhoneActivity : Activity() {
     private fun askForCapture() {
         val manager = getSystemService(MediaProjectionManager::class.java)
         startActivityForResult(
-            manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()),
+            manager.createScreenCaptureIntent(
+                if (Setup.oneApp(this)) {
+                    MediaProjectionConfig.createConfigForUserChoice()
+                } else {
+                    MediaProjectionConfig.createConfigForDefaultDisplay()
+                },
+            ),
             REQUEST_CAPTURE,
         )
     }

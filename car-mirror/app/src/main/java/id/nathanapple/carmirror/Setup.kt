@@ -21,6 +21,13 @@ object Setup {
     fun site(context: Context): String = prefs(context).getString("url", "")!!
     fun setSite(context: Context, url: String) = prefs(context).edit().putString("url", url).apply()
 
+    /** Capture a single app, picked in the system dialog, instead of the whole screen. */
+    fun oneApp(context: Context) = prefs(context).getBoolean("oneApp", false)
+    fun dim(context: Context) = prefs(context).getBoolean("dim", false)
+    fun landscape(context: Context) = prefs(context).getBoolean("landscape", false)
+    fun setOption(context: Context, key: String, value: Boolean) =
+        prefs(context).edit().putBoolean(key, value).apply()
+
     @SuppressLint("SetJavaScriptEnabled") // Most sites need it; no native bridge is exposed.
     fun webView(context: Context, onCrash: () -> Unit) = WebView(context).apply {
         settings.javaScriptEnabled = true

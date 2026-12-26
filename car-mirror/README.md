@@ -14,7 +14,9 @@ Choose between them on Car Mirror's phone screen.
 
 <img src="screenshots/briefing-option.png" width="220"> <img src="screenshots/briefing.png" width="220"> <img src="screenshots/website-option.png" width="220"> <img src="screenshots/mirroring.png" width="220">
 
-*Screenshots from an emulator. In the last one, the box at the top left is a simulated car display.*
+<img src="screenshots/car-display.png" width="700">
+
+*Screenshots from an emulator. In the last two, the box at the top left is a simulated car display.*
 
 ## Requirements
 
@@ -39,7 +41,18 @@ then open Car Mirror on the car screen while parked. Sites that sign in through 
 work inside an app.
 
 **Phone screen:** in Car Mirror choose **Phone screen** → **Start mirroring** → allow screen capture,
-then open Car Mirror on the car screen while parked.
+then open Car Mirror on the car screen while parked. Options for it:
+
+- **Show only one app:** Android asks which app to share, so other apps and notifications stay private.
+- **Dim the phone:** the phone goes nearly dark while the car screen stays bright.
+- **Turn the phone sideways:** fills a wide car screen.
+- **Touch from the car screen:** tap and swipe the phone's picture, plus Back, Home and Recents buttons.
+  Turn on **Car Mirror touch** in the phone's Accessibility settings. If Android blocks it, open App info
+  for Car Mirror → ⋮ → **Allow restricted settings**. Swipes happen when the finger lifts, and touch is
+  off with "Show only one app".
+- **Previous, Play / Pause and Next** buttons control whatever is playing on the phone.
+
+Dim and sideways need the **Display over other apps** permission, which the app opens for you.
 
 ### Connecting real updates
 
@@ -58,7 +71,6 @@ web as CSV works, but anyone with that link can read it, so don't use one for co
 ## Limits
 
 - Android Auto closes Car Mirror when the car moves. This is intentional; don't work around it.
-- View only: control the phone on the phone, not on the car screen.
 - Audio isn't captured by this app.
 - Protected video (Netflix, etc.) and other secure screens appear black.
 - Mirroring stops if the phone is locked; just start it again.
@@ -81,5 +93,7 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 `CarActivity` runs on the car display and hands its surface to the service through `Mirror`, so
 frames go straight from the phone's display to the car's with no encoding or network.
 
+`TouchService` is an accessibility service that can only send gestures; it can't read the screen.
+`PhoneOverlay` is an invisible window that sets the phone's brightness and rotation.
 `BriefingService` is a media browser service that uses the phone's text-to-speech voice. Only Android
 Auto, the system and the app itself may read its updates.
