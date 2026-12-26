@@ -1,4 +1,4 @@
-package id.nathanapple.briefing
+package id.nathanapple.carmirror.briefing
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

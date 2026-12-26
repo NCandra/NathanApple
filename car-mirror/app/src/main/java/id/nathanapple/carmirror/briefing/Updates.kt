@@ -1,4 +1,4 @@
-package id.nathanapple.briefing
+package id.nathanapple.carmirror.briefing
 
 data class Update(val title: String, val text: String) {
     /** What is read aloud. */

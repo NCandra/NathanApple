@@ -1,23 +1,29 @@
 # Car Mirror
 
-Two Android apps for a car with Android Auto:
+One Android app for a car with Android Auto, with three options:
 
-| Option | App | While parked | While driving |
-|---|---|---|---|
-| Updates read aloud | Spoken Briefing (`briefing/`) | Yes | Yes |
-| Website on the car screen | Car Mirror (`app/`) | Yes | No |
-| Phone screen on the car screen | Car Mirror (`app/`) | Yes | No |
+| Option | While parked | While driving |
+|---|---|---|
+| Updates read aloud | Yes | Yes |
+| Website on the car screen | Yes | No |
+| Phone screen on the car screen | Yes | No |
 
 Choose between them on Car Mirror's phone screen.
 
+**[Download the APK](download/car-mirror.apk)** (test build)
+
+<img src="screenshots/briefing-option.png" width="220"> <img src="screenshots/briefing.png" width="220"> <img src="screenshots/website-option.png" width="220"> <img src="screenshots/mirroring.png" width="220">
+
+*Screenshots from an emulator. In the last one, the box at the top left is a simulated car display.*
+
 ## Requirements
 
-- Phone with Android 15 or newer (Spoken Briefing alone needs Android 10)
+- Phone with Android 15 or newer
 - A car or head unit with Android Auto (CarPlay-only cars won't work)
 
 ## Install
 
-1. Build both APKs (below), copy them to the phone and install them.
+1. Download the APK above on the phone and install it. Remove the older separate Spoken Briefing app if you have it.
 2. In the phone's Android Auto settings, tap **Version and permission info** 10 times to turn on developer mode.
 3. Open the ⋮ menu → **Developer settings** → turn on **Unknown sources**.
 4. Reconnect the phone to the car. If Car Mirror isn't in the car's app list, check Android Auto's
@@ -25,7 +31,7 @@ Choose between them on Car Mirror's phone screen.
 
 ## Use
 
-**Spoken updates:** open **Spoken Briefing** in Android Auto and press play. It reads every update,
+**Spoken updates:** open **Spoken Briefing** in the Android Auto app list and press play. It reads every update,
 then checks each minute and reads anything new or changed until you pause. Music can play in between.
 
 **Website:** in Car Mirror choose **Website**, enter the address, sign in on the phone,
@@ -67,7 +73,7 @@ Needs JDK 17+ and the Android SDK (platform 35), with `ANDROID_HOME` set.
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-The APKs are written to `app/build/outputs/apk/debug/` and `briefing/build/outputs/apk/debug/`.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## How it works
 

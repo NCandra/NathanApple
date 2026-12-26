@@ -17,6 +17,7 @@ import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import id.nathanapple.carmirror.briefing.SetupActivity
 
 /** Phone screen: chooses what the car uses and sets it up. */
 class PhoneActivity : Activity() {
@@ -40,7 +41,9 @@ class PhoneActivity : Activity() {
 
         val briefing = column(
             note(R.string.briefing_note),
-            button(R.string.briefing_open) { openBriefing() },
+            button(R.string.briefing_open) {
+                startActivity(Intent(this, SetupActivity::class.java))
+            },
         )
         val address = EditText(this).apply {
             setHint(R.string.site_hint)
@@ -106,15 +109,6 @@ class PhoneActivity : Activity() {
         Button(this).apply { setText(label); setOnClickListener { action() } }
 
     private fun note(text: Int) = TextView(this).apply { setText(text); textSize = 14f }
-
-    private fun openBriefing() {
-        val intent = packageManager.getLaunchIntentForPackage("id.nathanapple.briefing")
-        if (intent != null) {
-            startActivity(intent)
-        } else {
-            Toast.makeText(this, R.string.briefing_missing, Toast.LENGTH_LONG).show()
-        }
-    }
 
     override fun onStart() { super.onStart(); Mirror.observe(render) }
     override fun onStop() { Mirror.remove(render); super.onStop() }

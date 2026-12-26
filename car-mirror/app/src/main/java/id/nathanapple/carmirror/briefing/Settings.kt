@@ -1,4 +1,4 @@
-package id.nathanapple.briefing
+package id.nathanapple.carmirror.briefing
 
 import android.content.Context
 import java.net.HttpURLConnection

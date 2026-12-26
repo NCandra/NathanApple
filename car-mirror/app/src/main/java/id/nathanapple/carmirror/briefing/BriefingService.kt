@@ -1,4 +1,4 @@
-package id.nathanapple.briefing
+package id.nathanapple.carmirror.briefing
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -25,6 +25,7 @@ import android.os.Process
 import android.service.media.MediaBrowserService
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import id.nathanapple.carmirror.R
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -144,7 +145,7 @@ class BriefingService : MediaBrowserService() {
         live = true
         error = null
         session.isActive = true
-        if (ttsReady != true) connectSpeech()
+        if (ttsReady == false) connectSpeech() // Null means a connection is already under way.
         // Keeps speech and checking going when the phone is locked.
         startForegroundService(Intent(this, BriefingService::class.java))
         if (!watchingDisconnect) {
@@ -344,7 +345,8 @@ class BriefingService : MediaBrowserService() {
     // --- What the car and notification show ---
 
     private fun publish() {
-        val waiting = live && !speaking && !interrupted
+        // Not while the voice or the first updates are still loading.
+        val waiting = live && !speaking && !interrupted && ttsReady == true && updatedAt != null
         val current = playlist.current
         val freshness = error ?: when {
             settings.url.isEmpty() -> getString(R.string.sample_data)
@@ -354,7 +356,7 @@ class BriefingService : MediaBrowserService() {
             MediaMetadata.Builder()
                 .putString(
                     MediaMetadata.METADATA_KEY_TITLE,
-                    if (waiting) getString(R.string.up_to_date) else current?.title ?: getString(R.string.app_name),
+                    if (waiting) getString(R.string.up_to_date) else current?.title ?: getString(R.string.briefing_name),
                 )
                 .putString(
                     MediaMetadata.METADATA_KEY_ARTIST,
@@ -386,17 +388,17 @@ class BriefingService : MediaBrowserService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.app_name), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, getString(R.string.briefing_name), NotificationManager.IMPORTANCE_LOW),
         )
         val notification = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.app_name))
+            .setContentTitle(getString(R.string.briefing_name))
             .setContentIntent(openSetup())
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setStyle(Notification.MediaStyle().setMediaSession(session.sessionToken))
             .build()
         // Must follow every startForegroundService, even if pause was pressed in between.
-        startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        startForeground(2, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         if (!live) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -425,6 +427,6 @@ class BriefingService : MediaBrowserService() {
         private const val ROOT = "updates"
         private const val CHANNEL = "briefing"
         private const val POLL_MS = 60_000L
-        private const val SPEECH_TIMEOUT_MS = 30_000L
+        private const val SPEECH_TIMEOUT_MS = 60_000L
     }
 }

@@ -1,4 +1,4 @@
-package id.nathanapple.briefing
+package id.nathanapple.carmirror.briefing
 
 import android.Manifest
 import android.app.Activity
@@ -9,7 +9,6 @@ import android.media.MediaMetadata
 import android.media.browse.MediaBrowser
 import android.media.session.MediaController
 import android.media.session.PlaybackState
-import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.text.InputType
@@ -21,6 +20,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
+import id.nathanapple.carmirror.R
 import kotlin.concurrent.thread
 
 /** Phone screen: where updates come from, plus play/pause through the same path the car uses. */
@@ -104,9 +104,7 @@ class SetupActivity : Activity() {
             },
             null,
         )
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
     }
