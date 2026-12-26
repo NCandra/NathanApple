@@ -19,11 +19,12 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
 
-/** Captures the phone screen and draws it onto whatever surface the car screen provides. */
+/** Captures the phone screen and draws it onto the surface that the car screen or live view provides. */
 class MirrorService : Service() {
     private var projection: MediaProjection? = null
     private var display: VirtualDisplay? = null
     private var shown: Mirror.Target? = null
+    private var live: LiveView? = null
     private lateinit var wakeLock: PowerManager.WakeLock
     private lateinit var overlay: PhoneOverlay
 
@@ -35,17 +36,20 @@ class MirrorService : Service() {
             }
             display?.surface = target?.surface
             shown = target
-            // Android ends screen capture when the phone locks, so keep it awake while in use.
-            if (target != null && !wakeLock.isHeld) wakeLock.acquire()
-            if (target == null && wakeLock.isHeld) wakeLock.release()
         }
+        // Android ends screen capture when the phone locks, so keep it awake while in use.
+        val awake = target != null || live != null
+        if (awake && !wakeLock.isHeld) wakeLock.acquire()
+        if (!awake && wakeLock.isHeld) wakeLock.release()
         overlay.update(active = target != null)
     }
 
     private val callback = object : MediaProjection.Callback() {
         override fun onStop() = stopSelf()
-        override fun onCapturedContentResize(width: Int, height: Int) =
+        override fun onCapturedContentResize(width: Int, height: Int) {
             Mirror.setContent(Size(width, height))
+            live?.update()
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -81,12 +85,14 @@ class MirrorService : Service() {
             "CarMirror", phone.widthPixels, phone.heightPixels, phone.densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, null, null, handler,
         )
+        if (Setup.choice(this) == Choice.LIVE) live = LiveView(this)
         Mirror.observe(route)
-        Mirror.setCapturing(true)
+        Mirror.setCapturing(true, live)
     }
 
     override fun onDestroy() {
         Mirror.remove(route)
+        live?.close()
         overlay.update(active = false)
         if (wakeLock.isHeld) wakeLock.release()
         display?.release()

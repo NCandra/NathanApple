@@ -1,12 +1,13 @@
 # Car Mirror
 
-One Android app for a car with Android Auto, with three options:
+One Android app for a car with Android Auto, with four options:
 
 | Option | While parked | While driving |
 |---|---|---|
 | Updates read aloud | Yes | Yes |
 | Website on the car screen | Yes | No |
 | Phone screen on the car screen | Yes | No |
+| Live view on a passenger's phone | Yes | Yes |
 
 Choose between them on Car Mirror's phone screen.
 
@@ -54,6 +55,18 @@ then open Car Mirror on the car screen while parked. Options for it:
 
 Dim and sideways need the **Display over other apps** permission, which the app opens for you.
 
+**Live view on a passenger's phone:** shows this phone's screen in a passenger's browser, with no app to install.
+
+1. Turn on this phone's hotspot and have the passenger join it.
+2. In Car Mirror choose **Live view on a passenger's phone** → **Start mirroring** → allow screen capture.
+3. The passenger scans the QR code. The one-app, dim and sideways options work here too.
+
+Set it up before driving, and keep the passenger's screen out of the driver's view. The picture goes directly
+between the phones, not over the internet. Anyone on the same network who has the link can watch until you stop,
+and the link isn't encrypted beyond the hotspot's own password, so avoid public Wi-Fi. Each start makes a new link.
+
+<img src="screenshots/live-view-phone.png" width="220"> <img src="screenshots/live-view-passenger.png" width="560">
+
 ### Connecting real updates
 
 Without an address, Spoken Briefing reads built-in sample updates. To use real ones, enter an https
@@ -93,6 +106,8 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 `CarActivity` runs on the car display and hands its surface to the service through `Mirror`, so
 frames go straight from the phone's display to the car's with no encoding or network.
 
+`LiveServer` is a small web server that only answers requests with the secret link, and `LiveView` feeds it
+pictures while someone is watching.
 `TouchService` is an accessibility service that can only send gestures; it can't read the screen.
 `PhoneOverlay` is an invisible window that sets the phone's brightness and rotation.
 `BriefingService` is a media browser service that uses the phone's text-to-speech voice. Only Android

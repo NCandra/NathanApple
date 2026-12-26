@@ -9,7 +9,7 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
-enum class Choice { BRIEFING, SITE, MIRROR }
+enum class Choice { BRIEFING, SITE, MIRROR, LIVE } // Saved by position: add new ones at the end.
 
 /** What the user picked for the car, and the website address (empty for none). */
 object Setup {

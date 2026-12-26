@@ -10,8 +10,8 @@ android {
         applicationId = "id.nathanapple.carmirror"
         minSdk = 35 // Android Auto parked apps need Android 15
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "1.4"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -21,4 +21,7 @@ android {
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
-dependencies { testImplementation("junit:junit:4.13.2") }
+dependencies {
+    implementation("com.google.zxing:core:3.5.3") // Draws the live view QR code.
+    testImplementation("junit:junit:4.13.2")
+}

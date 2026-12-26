@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live view</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 16px system-ui, sans-serif; }
+  img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  p { position: fixed; left: 0; right: 0; top: 40%; margin: 0; padding: 0 24px; text-align: center; }
+  small { display: block; margin-top: 12px; color: #999; }
+</style>
+</head>
+<body>
+<img id="view" alt="" hidden>
+<p id="note">Connecting…<small>For passengers. Keep this screen out of the driver's view.</small></p>
+<script>
+const key = new URLSearchParams(location.search).get('k');
+const view = document.getElementById('view'), note = document.getElementById('note');
+let after = 0, shown = '';
+function say(text) { note.firstChild.data = text; note.hidden = false; view.style.opacity = .3; }
+async function next() {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 10000);
+  try {
+    const reply = await fetch('/frame?k=' + encodeURIComponent(key) + '&after=' + after, { cache: 'no-store', signal: stop.signal });
+    if (reply.status === 200) {
+      const picture = URL.createObjectURL(await reply.blob());
+      after = +reply.headers.get('X-Frame');
+      view.src = picture;
+      if (shown) URL.revokeObjectURL(shown);
+      shown = picture;
+    } else if (reply.status !== 204) {
+      throw new Error(reply.status);
+    }
+    if (shown) { view.hidden = false; view.style.opacity = 1; note.hidden = true; }
+  } finally { clearTimeout(timer); }
+}
+(async () => {
+  for (;;) {
+    try { await next(); } catch (e) {
+      say('Not connected. Trying again…');
+      await new Promise(done => setTimeout(done, 1500));
+    }
+  }
+})();
+</script>
+</body>
+</html>

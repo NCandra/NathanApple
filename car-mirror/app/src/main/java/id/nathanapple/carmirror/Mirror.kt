@@ -29,6 +29,10 @@ fun mapTouch(x: Float, y: Float, view: Size, phone: Size): Pair<Float, Float> = 
 object Mirror {
     class Target(val surface: Surface, val size: Size)
 
+    /** The running live view, if that is what the capture is for. */
+    var live: LiveView? = null
+        private set
+
     private val listeners = LinkedHashSet<() -> Unit>()
 
     /** True while the user has granted screen capture and the service is running. */
@@ -43,7 +47,11 @@ object Mirror {
     var target: Target? = null
         private set
 
-    fun setCapturing(value: Boolean) { capturing = value; changed() }
+    fun setCapturing(value: Boolean, liveView: LiveView? = null) {
+        capturing = value
+        live = liveView
+        changed()
+    }
     fun setContent(value: Size) { if (value != content) { content = value; changed() } }
     fun attach(value: Target) { target = value; changed() }
 

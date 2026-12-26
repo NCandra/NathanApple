@@ -1,9 +1,10 @@
 <resources>
     <string name="app_name">Car Mirror</string>
-    <string name="choose">What should the car use?</string>
+    <string name="choose">What do you want to show?</string>
     <string name="choice_briefing">Spoken briefing (also while driving)</string>
     <string name="choice_site">Website (parked only)</string>
     <string name="choice_mirror">Phone screen (parked only)</string>
+    <string name="choice_live">Live view on a passenger\'s phone (also while driving)</string>
     <string name="briefing_note">Reads your updates aloud. In the car, open Spoken Briefing from the Android Auto app list.</string>
     <string name="briefing_open">Set up Spoken Briefing</string>
     <string name="start">Start mirroring</string>
@@ -11,7 +12,7 @@
     <string name="status_off">Mirroring is off.</string>
     <string name="status_waiting">Ready. While parked, open Car Mirror on your car screen.</string>
     <string name="status_live">Your phone screen is showing in the car.</string>
-    <string name="phone_note">Everything on this phone, including notifications, will be visible in the car. Works only while parked. Keep the phone unlocked.</string>
+    <string name="phone_note">Everything on this phone, including notifications, will be visible unless you show only one app. Keep the phone unlocked.</string>
     <string name="car_idle">On your phone, open Car Mirror and choose what to show</string>
     <string name="site_hint">Website address (https)</string>
     <string name="site_save">Save website for car screen</string>
@@ -23,7 +24,7 @@
     <string name="notification_text">Screen mirroring is on</string>
     <string name="one_app">Show only one app (hides notifications)</string>
     <string name="dim">Dim the phone while mirroring</string>
-    <string name="landscape">Turn the phone sideways to fill the car screen</string>
+    <string name="landscape">Turn the phone sideways while mirroring</string>
     <string name="touch_label">Car Mirror touch</string>
     <string name="touch_description">Lets you control this phone by touching its picture on the car screen. It can\'t read what is on your screen.</string>
     <string name="touch_on">Touch from car screen: on</string>
@@ -35,6 +36,11 @@
     <string name="previous">Previous</string>
     <string name="play_pause">Play / Pause</string>
     <string name="next">Next</string>
+    <string name="live_idle">Tap Start mirroring to get a link.</string>
+    <string name="live_waiting">Ready. Scan the code with the passenger\'s phone.</string>
+    <string name="live_watched">A passenger is watching.</string>
+    <string name="live_no_network">Turn on this phone\'s hotspot, or join Wi-Fi. The link will appear here.</string>
+    <string name="live_note">The passenger joins this phone\'s hotspot, scans the code and watches in their browser. Anyone on the same network with this link can watch until you stop. Keep their screen out of the driver\'s view, and don\'t operate this phone while driving.</string>
 
     <!-- Spoken Briefing -->
     <string name="briefing_name">Spoken Briefing</string>
